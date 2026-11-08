@@ -25,6 +25,8 @@ export interface PlaceOpts {
   /** extra elements under the blurb in the scene frame (a character sheet, the creator's stats) */
   scene?: () => (Node | null)[];
   /** the member picked in the roster strip, if any */
+  /** something drawn above the message window (the town map) */
+  mid?: Node;
   selectedId?: () => string | undefined;
   onPick?: (m: Character) => void;
 }
@@ -59,7 +61,7 @@ export function placeLayout(app: App, o: PlaceOpts): PlaceLayout {
   const extra = h('div', { class: 'sceneextra' });
 
   const scene = frame(o.title, accent, view ? h('div', { class: 'face' }, view.el) : null, h('p', { class: 'blurb' }, o.blurb), extra);
-  const talk = frame('Words', accent, msg.el);
+  const talk = frame('Words', accent, o.mid ?? null, msg.el);
   const party = frame('The Party', accentFor('party'), roster);
   const el = h('div', { class: 'screen townx', style: `--accent:${accent}` },
     head,

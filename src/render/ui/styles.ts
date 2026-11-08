@@ -78,6 +78,12 @@ html:not([data-glow]) .frame{box-shadow:0 0 10px color-mix(in srgb,var(--accent)
 .townx .mid>.frame{height:100%}
 .townx .barslot{grid-area:bar}
 .townx .mid .msgwin{max-height:none;height:100%;min-height:10em;overflow:auto;font-size:1.02rem}
+.townx .mid .fbody{display:flex;flex-direction:column;gap:.5em}
+.townx.menu{grid-template-columns:minmax(13rem,17rem) minmax(0,1fr) minmax(15rem,19rem)}
+.townx.menu .msgwin{flex:0 0 auto;height:auto;min-height:3.2em;max-height:5em}
+.townmapwrap{flex:1 1 auto;min-height:12rem;display:flex;justify-content:center;align-items:center}
+.townmap{width:100%;height:100%;max-height:100%;display:block;border:1px solid var(--line)}
+.townmap .spot{cursor:pointer;outline:none}.townmap .spot:hover,.townmap .spot:focus{filter:brightness(1.6)}
 .townx .face{display:flex;justify-content:center;padding:.2em 0 .6em}
 .townx .face canvas{width:256px;max-width:100%;aspect-ratio:128/160;image-rendering:pixelated;border:1px solid var(--line);background:#000}
 .townx .blurb{margin:.2em .2em;opacity:.85;line-height:1.4;font-size:.9rem}

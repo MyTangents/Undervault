@@ -2,6 +2,7 @@
 import type { App } from './app';
 import type { KeyCommand } from './keys';
 import { h } from './dom';
+import { townMap } from './townmap';
 import { PLACES } from '../../core/town';
 import { placeLayout } from './places/layout';
 import type { PlaceScreen } from './places/layout';
@@ -50,6 +51,7 @@ function menuScreen(app: App): HTMLElement {
     blurb: 'A town on top of a hole. The lamps are lit, the Wardens are bored, and everyone is selling something.',
     spec: null,
     commands,
+    mid: townMap((id) => (id === 'dungeon' ? app.enterDungeon() : go(id)())),
     scene: () => [
       ...Object.entries(PLACE_KEYS).map(([id, [key]]) =>
         h('div', null, `${key.toUpperCase()}) ${PLACES.find((p) => p.id === id)?.name ?? 'The Party and its Packs'}`)),
@@ -57,6 +59,7 @@ function menuScreen(app: App): HTMLElement {
       h('div', { class: 'dim' }, 'Esc) System'),
     ],
   });
+  lay.el.classList.add('menu');
   app.setCommands(commands);
   lay.msg.say(app.townMsg || 'Where to?');
   return lay.el;

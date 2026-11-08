@@ -50,6 +50,22 @@ describe('the town menu', () => {
     for (const s of ['T) The Sump Tap', 'F) Ferrule', 'H) The House of Ash', 'I) The Last Mattress', "M) Maud's", 'L) The Lamp and Lung', 'P) The Party', 'E) Enter the Undervault']) expect(text, s).toContain(s);
   });
 
+  test('the menu shows a map of Crowhithe: every place and the Undervault gate on it, and clicking a building goes there', () => {
+    const app = townApp();
+    const map = document.querySelector('svg.townmap');
+    expect(map).not.toBeNull();
+    const spots = [...map!.querySelectorAll('[data-go]')].map((e) => e.getAttribute('data-go'));
+    expect(spots.sort()).toEqual(['dungeon', 'informant', 'inn', 'party', 'smith', 'tales', 'tavern', 'temple']);
+    expect(map!.textContent).toContain('T) Sump Tap');
+    expect(map!.textContent).toContain('E) The Undervault');
+    (map!.querySelector('[data-go="smith"]') as unknown as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(app.townPlace).toBe('smith');
+    press('Escape');
+    expect(app.townPlace).toBe('menu');
+    (document.querySelector('svg.townmap [data-go="dungeon"]') as unknown as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(app.flow.screen).toBe('dungeon');
+  });
+
   test("each place shows its keeper's portrait and the place's printed commands equal its bound keys", () => {
     const app = townApp();
     const keepers: [string, string][] = [['t', 'dennis'], ['f', 'hobb'], ['h', 'ottoline'], ['i', 'wenna'], ['m', 'maud'], ['l', 'tamsin']];
