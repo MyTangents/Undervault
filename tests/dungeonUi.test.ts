@@ -39,6 +39,8 @@ async function dungeon() {
   a.newGame();
   a.enterDungeon();
   await flush();
+  // the controller is built on an animation frame, which jsdom paces at ~16ms
+  for (let i = 0; i < 50 && !a.controller; i++) await new Promise((r) => setTimeout(r, 20));
   return a;
 }
 
@@ -74,6 +76,25 @@ describe('the dungeon screen', () => {
     expect(spy.mock.calls.map((c) => c[0])).toEqual(['fwd', 'fwd', 'turnLeft']);
     press('x');
     press('[');
+  });
+
+  test('turning updates the heading label and the saved heading at once', async () => {
+    const a = await dungeon();
+    const before = a.game.state.facing;
+    press('a');
+    expect(a.game.state.facing).toBe((before + 3) % 4);
+    expect(document.querySelector('.hud')?.textContent).toContain(`facing ${'NESW'[(before + 3) % 4]}`);
+  });
+
+  test('what the message window said survives the screen being rebuilt, and the greeting is not repeated', async () => {
+    const a = await dungeon();
+    a.say('The rats had a ledger of their own.');
+    a.refresh();
+    expect(words()).toContain('The rats had a ledger of their own.');
+    expect(words().match(/ledger closes/g)?.length ?? 0).toBeLessThanOrEqual(1);
+    a.combatDone('won');
+    expect(words()).toContain('The rats had a ledger of their own.');
+    expect(words()).toMatch(/fight is won|catches its breath/i);
   });
 
   test('app.say writes into the dungeon message window and the old toast element is no longer created', async () => {

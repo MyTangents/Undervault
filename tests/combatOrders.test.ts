@@ -91,6 +91,20 @@ describe('CombatOrders', () => {
     expect(Object.values(co2.orders()).every((o) => o.kind === 'parry')).toBe(true);
   });
 
+  test('autoFill turns an order the member cannot give into a parry (a back-row fighter does not swing at nothing)', () => {
+    const s = fight();
+    const back = s.party.members[3];
+    const co = new CombatOrders(s);
+    co.autoFill({ ...Object.fromEntries(s.party.members.map((m) => [m.id, { kind: 'fight', group: 0 } as Order])) });
+    expect(co.orders()[back.id]).toEqual({ kind: 'parry' });
+    expect(co.orders()[s.party.members[0].id]).toEqual({ kind: 'fight', group: 0 });
+    // a spell with no charge left, and a fight at a group that is gone, are replaced too
+    const s2 = fight();
+    const co2 = new CombatOrders(s2);
+    co2.autoFill({ [s2.party.members[0].id]: { kind: 'fight', group: 7 } });
+    expect(co2.orders()[s2.party.members[0].id]).toEqual({ kind: 'parry' });
+  });
+
   test('when nobody can act done() is true at once and orders() is empty', () => {
     const s = fight((ms) => ms.map((m, i) => (i % 2 ? { ...m, status: ['paralysed'] } : { ...m, status: ['asleep'] })));
     const co = new CombatOrders(s);

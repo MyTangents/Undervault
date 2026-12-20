@@ -84,9 +84,13 @@ export class CombatOrders {
     return true;
   }
 
-  /** Answers every remaining member from `auto` (anyone it does not mention parries). */
+  /** Answers every remaining member from `auto`; anyone it does not mention, or whose suggested order they cannot give, parries. */
   autoFill(auto: Record<string, Order>): void {
-    while (!this.done()) this.answer(auto[this.current()!.id] ?? { kind: 'parry' });
+    while (!this.done()) {
+      const m = this.current()!;
+      const o = auto[m.id];
+      this.answer(o && this.stillLegal(m, o) ? o : { kind: 'parry' });
+    }
   }
 
   orders(): Record<string, Order> { return { ...this.given }; }

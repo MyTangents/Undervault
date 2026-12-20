@@ -113,8 +113,16 @@ export function placeScreen(app: App): PlaceScreen {
         c.next();
       } else if (c.stage === 'alignment') {
         const i = await openList(app.host, {
-          title: 'Alignment', accent, start: ALIGNMENTS.indexOf(c.spec.alignment),
-          rows: ALIGNMENTS.map((a) => ({ label: a[0].toUpperCase() + a.slice(1), detail: a === 'good' ? 'will not share a party with evil' : a === 'evil' ? 'will not share a party with good' : 'shares with anyone' })),
+          title: 'Alignment', accent, start: Math.max(0, ALIGNMENTS.indexOf(c.spec.alignment)),
+          rows: ALIGNMENTS.map((a) => {
+            const members = g.state.party.members;
+            const clash = (a === 'good' && members.some((m) => m.alignment === 'evil')) || (a === 'evil' && members.some((m) => m.alignment === 'good'));
+            return {
+              label: a[0].toUpperCase() + a.slice(1),
+              detail: clash ? 'clashes with your party' : a === 'good' ? 'will not share a party with evil' : a === 'evil' ? 'will not share a party with good' : 'shares with anyone',
+              disabled: clash,
+            };
+          }),
           onMove: (n) => { c.spec.alignment = ALIGNMENTS[n]; preview(); },
         });
         if (i === null) { c.back(); continue; }

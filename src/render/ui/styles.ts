@@ -37,7 +37,8 @@ html:not([data-glow]) .frame{box-shadow:0 0 10px color-mix(in srgb,var(--accent)
 .cmdbar .cmd{border:none;padding:.15em .2em;background:none}
 .cmdbar .cmd .k{color:var(--accent);font-weight:bold}
 .cmdbar .cmd.off{opacity:.35;cursor:default}
-.msgwin{min-height:6.5em;max-height:9em;overflow:hidden;line-height:1.45;padding:.1em .3em}
+.msgwin{min-height:6.5em;max-height:9em;overflow:hidden;line-height:1.45;padding:.1em .3em;display:flex;flex-direction:column;justify-content:flex-end}
+.msgwin .line{flex:0 0 auto}
 .msgwin .line{opacity:.6}.msgwin .line.new{opacity:1}
 .roster{display:flex;flex-direction:column;gap:1px;font-size:.88rem}
 .roster .rrow{display:grid;grid-template-columns:1.4em auto 1fr auto auto auto;gap:.6em;align-items:center;padding:.1em .3em;cursor:default}
@@ -56,8 +57,11 @@ html:not([data-glow]) .frame{box-shadow:0 0 10px color-mix(in srgb,var(--accent)
 .dialog .row .det{margin-left:auto;opacity:.75;padding-left:1.5em}
 .dialog .row.sel{background:var(--accent);color:var(--bg)}
 .dialog .row.off{opacity:.4}
+.dialog .row.sel .meter,.dialog .row.sel .step{color:var(--bg);border-color:var(--bg)}
 .dialog .dlg-text{margin-bottom:.8em;line-height:1.45}
 .dialog .cmds{display:flex;gap:1.5em}
+.dialog.options{min-width:min(32rem,94vw)}
+.dialog.options .meter,.dialog.options .det,.dialog.options .lbl{white-space:nowrap}
 .dialog.options .meter{letter-spacing:.05em;color:var(--accent);margin-right:.6em}
 .dialog.options .step{padding:0 .5em;margin-left:.4em}
 .title .cmdbar{flex-direction:column;align-items:center;gap:.5rem}
@@ -77,7 +81,7 @@ html:not([data-glow]) .frame{box-shadow:0 0 10px color-mix(in srgb,var(--accent)
 .townx .left{grid-area:left}.townx .mid{grid-area:mid}.townx .right{grid-area:right}
 .townx .mid>.frame{height:100%}
 .townx .barslot{grid-area:bar}
-.townx .mid .msgwin{max-height:none;height:100%;min-height:10em;overflow:auto;font-size:1.02rem}
+.townx .mid .msgwin{max-height:none;height:100%;min-height:10em;font-size:1.02rem}
 .townx .mid .fbody{display:flex;flex-direction:column;gap:.5em}
 .townx.menu{grid-template-columns:minmax(13rem,17rem) minmax(0,1fr) minmax(15rem,19rem)}
 .townx.menu .msgwin{flex:0 0 auto;height:auto;min-height:3.2em;max-height:5em}
@@ -94,7 +98,7 @@ html:not([data-glow]) .frame{box-shadow:0 0 10px color-mix(in srgb,var(--accent)
   .townx .face canvas{width:160px}
   .townx .barslot,.dungeon2 .dbar,.combat2 .bottom{position:sticky;bottom:0;background:var(--bg);z-index:5;padding-top:.3em}
   .townx .left,.townx .mid,.townx .right{overflow:visible;min-height:auto}
-  .townx .mid .msgwin{height:auto;min-height:6em;max-height:14em;overflow:auto}
+  .townx .mid .msgwin{height:auto;min-height:6em;max-height:14em}
 }
 
 /* the dungeon */
@@ -112,7 +116,7 @@ html:not([data-glow]) .frame{box-shadow:0 0 10px color-mix(in srgb,var(--accent)
 .dungeon2 .frame{padding:1em .6em .5em}
 .dungeon2 .wf,.dungeon2 .rf{padding:4px 9px}
 .dungeon2 .roster{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:row;gap:0 .8rem;font-size:.82rem}
-.dungeon2 .roster .rrow{grid-template-columns:1.4em 1fr auto auto}.dungeon2 .roster .rrow .st{display:none}
+.dungeon2 .roster .rrow{grid-template-columns:1.4em 1fr auto auto auto}.dungeon2 .roster .rrow .st{color:var(--bad);opacity:1}
 .dungeon2 .pad button{padding:.15em 0}
 .dungeon2 .legend{opacity:.7;font-size:.85rem;padding:.1em .2em}
 @media (max-width:900px){

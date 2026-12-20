@@ -23,6 +23,8 @@ export class Controller {
   facing: number;
   pending: Command | null = null;
   onArrive: (pos: Pos, fell: number) => void = () => {};
+  /** Called the moment a quarter turn begins, with the new heading. */
+  onTurn: (facing: number) => void = () => {};
   private logical: Pos;
   private clock = 0;
   private anim: Anim | null = null;
@@ -57,7 +59,8 @@ export class Controller {
     if (c === 'turnLeft' || c === 'turnRight') {
       const left = c === 'turnLeft';
       this.facing = (this.facing + (left ? 3 : 1)) % 4;
-      this.anim = { type: 'turn', t0, dur: 200, from: this.cam.yaw, to: this.cam.yaw + (left ? 1 : -1) * (Math.PI / 2) };
+      this.onTurn(this.facing);
+      this.anim = { type: 'turn', t0, dur: 150, from: this.cam.yaw, to: this.cam.yaw + (left ? 1 : -1) * (Math.PI / 2) };
       return;
     }
     const r = step(this.level, this.logical, this.facing, c);
@@ -70,7 +73,7 @@ export class Controller {
     const from = { ...this.cam };
     const to = this.restingCamera(r.pos, this.cam.yaw);
     const type = r.fell > 0 ? 'fall' : r.pos.z !== this.logical.z ? 'climb' : 'move';
-    const dur = type === 'fall' ? 300 + 150 * r.fell : type === 'climb' ? 450 : 230;
+    const dur = type === 'fall' ? 300 + 150 * r.fell : type === 'climb' ? 380 : 180;
     this.logical = r.pos;
     this.anim = { type, t0, dur, from, to: { ...to, pitch: from.pitch }, fell: r.fell };
   }

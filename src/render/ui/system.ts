@@ -75,8 +75,8 @@ function rows(app: App): OptionRow[] {
     slider('Torch flicker', 'flicker', 0, 2, 0.05),
     slider('Fog', 'fog', 0.03, 0.6, 0.01),
     slider('Lantern', 'lamp', 0, 2, 0.05),
-    choice('Quality', 'quality', ['normal', 'low'], ['Normal', 'Low (no bloom, for slower machines)']),
-    choice('Automap', 'automap', ['on', 'off'], ['On (fills in as you explore)', 'Off (draw your own)']),
+    choice('Quality', 'quality', ['normal', 'low'], ['Normal', 'Low (no bloom)']),
+    choice('Automap', 'automap', ['on', 'off'], ['On', 'Off (draw your own)']),
     glowRow,
   ];
 }

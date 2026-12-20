@@ -16,6 +16,18 @@ function run(c: ReturnType<typeof createController>, from: number, to: number, s
 }
 
 describe('createController', () => {
+  test('a turn tells the listener the new heading at once, so the screen and a save never lag behind the view', () => {
+    const c = createController(corridor(), { x: 1, y: 1, z: 0 }, 1);
+    const seen: number[] = [];
+    c.onTurn = (f) => seen.push(f);
+    c.command('turnLeft');
+    expect(seen).toEqual([0]);
+    run(c, 0, 400);
+    c.command('turnRight'); c.command('turnRight');
+    run(c, 400, 1200);
+    expect(seen).toEqual([0, 1, 2]);
+  });
+
   test('starts on the start cell, at eye height above that storey', () => {
     const c = createController(corridor(), { x: 1, y: 1, z: 0 }, 1);
     const cam = c.update(0);

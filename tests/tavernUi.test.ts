@@ -231,6 +231,23 @@ describe('the character creator', () => {
 });
 
 describe('review fixes', () => {
+  test('an alignment that would clash with the party is dimmed in the creator, so a finished character is never thrown away', async () => {
+    const app = tavern(3);
+    const p = app.game.state.party;
+    app.game.state.party = { ...p, members: p.members.map((m: any, i: number) => (i === 0 ? { ...m, alignment: 'good' } : m)) };
+    press('n');
+    for (const ch of 'Rask') press(ch);
+    press('Enter'); await flush();
+    press('2'); await flush(); // race
+    const rows = [...document.querySelectorAll('.dialog .row')];
+    expect(rows.length).toBe(3);
+    expect(rows[0].classList.contains('off')).toBe(false); // good
+    expect(rows[2].classList.contains('off')).toBe(true); // evil: the party has a good member
+    expect(rows[2].textContent).toMatch(/party/i);
+    press('3'); // inert
+    expect(document.querySelector('.dialog')?.textContent).toMatch(/Alignment/);
+  });
+
   test('dismissing a front-rank member leaves ranks matching slots, so the one who moves up can fight', async () => {
     const app = tavern(5);
     press('d'); press('1'); await flush(); press('y'); await flush();

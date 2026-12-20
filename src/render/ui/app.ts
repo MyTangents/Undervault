@@ -63,6 +63,7 @@ export class App {
   /** the current screen's message window, if it has one */
   msg: MessageWindow | null = null;
   private screenCommands: () => KeyCommand[] = () => [];
+  private dungeonLines: string[] = [];
   private screenDispose: (() => void) | null = null;
   private listeners: [EventTarget, string, EventListener, AddEventListenerOptions?][] = [];
 
@@ -187,6 +188,7 @@ export class App {
     this.combat = null;
     this.root.querySelector('.overlay')?.remove();
     this.game = g;
+    this.dungeonLines = [];
     this.townPlace = 'menu';
     this.townMsg = '';
     this.recruited = new Set();
@@ -203,6 +205,7 @@ export class App {
     const g = Game.newGame(demoParty(), createRng(Date.now() & 0xffffff), this.defaultSettings);
     g.returnToTown();
     this.game = g;
+    this.dungeonLines = [];
     this.townPlace = 'menu';
     this.townMsg = '';
     this.recruited = new Set();
@@ -234,6 +237,8 @@ export class App {
     if (outcome === 'wiped') clearSave(); // the dead stay dead: no saved game to reload them from
     else this.autosave();
     this.dispatch({ type: 'combatEnd', outcome });
+    if (outcome === 'won') this.say('The fight is won. The party catches its breath.');
+    else if (outcome === 'fled') this.say('The party slips away into the dark.');
   }
 
   /* --------------------------------------------------------------- render */
@@ -331,7 +336,11 @@ export class App {
       this.viewEl.append(h('canvas', { class: 'gl' }), this.hudEl);
       this.mapZ = g.state.pos.z;
     }
-    this.msg = messageWindow(6);
+    const win = messageWindow(6);
+    const plain = win.say.bind(win);
+    win.say = (line: string) => { this.dungeonLines.push(line); if (this.dungeonLines.length > 30) this.dungeonLines.shift(); plain(line); };
+    for (const l of this.dungeonLines.slice(-6)) plain(l); // what was said survives the screen being rebuilt after a fight
+    this.msg = win;
     const mapCanvas = h('canvas', { class: 'map', width: 320, height: 320 }) as HTMLCanvasElement;
     this.mapView = new AutomapView(mapCanvas);
     const accent = accentFor('dungeon');
@@ -352,7 +361,7 @@ export class App {
     this.rosterEl = h('div', { class: 'rosterslot' });
     this.barEl = h('div', { class: 'barslot' });
     this.setCommands(() => this.dungeonCommands());
-    this.msg.say(existing ? 'The party presses on.' : 'The air changes. Somewhere below, a ledger closes.');
+    if (this.dungeonLines.length === 0) this.msg.say('The air changes. Somewhere below, a ledger closes.');
     const shell = h('div', { class: 'screen dungeon2' },
       h('div', { class: 'vf' }, this.viewFrame),
       h('aside', null, mapFrame, padFrame),
@@ -436,6 +445,7 @@ export class App {
     this.mountHall();
     this.controller = new Controller(g.level(), g.state.pos, g.state.facing);
     this.controller.onArrive = (pos, fell) => this.arrived(pos, fell);
+    this.controller.onTurn = (facing) => { g.state.facing = facing; this.updateDungeon(); };
     this.updateDungeon();
     cancelAnimationFrame(this.raf);
     const loop = (now: number): void => {
