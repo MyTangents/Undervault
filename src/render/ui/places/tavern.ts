@@ -158,6 +158,13 @@ export function placeScreen(app: App): PlaceScreen {
     }
   }
 
+  /** What each class that is still closed asks for, so nobody has to guess the gates. */
+  function closed(c: Creator): string[] {
+    const open = new Set(c.eligible());
+    return CLASSES.filter((k) => k.alignments.includes(c.spec.alignment) && !open.has(k.id)).map((k) =>
+      `${k.name} needs ${(Object.entries(k.gates) as [Attr, number][]).map(([a, min]) => `${a.toUpperCase()} ${min}`).join(', ')}`);
+  }
+
   /** The attribute dialogue: Up and Down pick, Left and Right (or - and +) move points, R re-rolls, Enter goes on, Esc goes back. */
   function allocate(c: Creator, preview: () => void): Promise<'next' | 'back'> {
     let at = 0;
@@ -175,7 +182,8 @@ export function placeScreen(app: App): PlaceScreen {
           onclick: () => { at = i; paint(); },
         }, h('span', { class: 'mark' }, i === at ? '>' : ' '), h('span', { class: 'lbl' }, ATTR_LABEL[a]), h('span', { class: 'det' }, `${s[a]}${c.alloc[a] ? ` (+${c.alloc[a]})` : ''}`))),
         h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'Open to these scores:'),
-          h('span', { class: 'det' }, c.eligible().length ? c.eligible().map(className).join(', ') : 'no class yet')));
+          h('span', { class: 'det' }, c.eligible().length ? c.eligible().map(className).join(', ') : 'no class yet')),
+        ...closed(c).map((line) => h('div', { class: 'row dim' }, h('span', { class: 'lbl' }, line))));
     };
     paint();
     return new Promise((resolve) => {

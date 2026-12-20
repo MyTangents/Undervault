@@ -133,11 +133,32 @@ describe('the dungeon screen', () => {
 });
 
 describe('the camp', () => {
-  test('in the dungeon c opens the camp list with five rows (Inspect, Reorder, Save, Options, Leave) and Escape closes, even when the 3D view could not start', async () => {
+  test('at the arch where the party came in, the camp offers T)own and it goes home; away from the arch it is dimmed and says where the arch is', async () => {
+    const a = await dungeon();
+    expect(words()).toMatch(/arch/i); // the greeting says how to get out
+    press('c');
+    expect(document.querySelectorAll('.dialog .row.off').length).toBe(0);
+    press('t');
+    await flush();
+    expect(a.flow.screen).toBe('town');
+    expect(a.game.state.inTown).toBe(true);
+
+    const b = await dungeon();
+    b.game.enterLevel('crypt', { x: 5, y: 3, z: 0, facing: 1 });
+    press('c');
+    const home = [...document.querySelectorAll('.dialog .row')][4] as HTMLElement;
+    expect(home.classList.contains('off')).toBe(true);
+    expect(home.textContent).toMatch(/arch/);
+    press('t'); // inert
+    expect(document.querySelector('.dialog')).not.toBeNull();
+    expect(b.flow.screen).toBe('dungeon');
+  });
+
+  test('in the dungeon c opens the camp list with six rows (Inspect, Reorder, Save, Options, Return to town, Leave) and Escape closes, even when the 3D view could not start', async () => {
     state.fail = true;
     await dungeon();
     press('c');
-    expect(rows().map((r) => r.slice(1, 3))).toEqual(['I)', 'R)', 'S)', 'O)', 'L)']);
+    expect(rows().map((r) => r.slice(1, 3))).toEqual(['I)', 'R)', 'S)', 'O)', 'T)', 'L)']);
     press('Escape');
     await flush();
     expect(document.querySelector('.dialog')).toBeNull();

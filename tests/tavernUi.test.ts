@@ -193,6 +193,7 @@ describe('the character creator', () => {
     press('2'); await flush(); // barrowfolk
     press('2'); await flush(); // neutral
     expect(document.querySelector('.dialog.alloc')).not.toBeNull();
+    expect(document.querySelector('.dialog.alloc')!.textContent).toMatch(/Blade needs STR 11/); // what the closed classes ask for
     const previewed = face();
     expect(previewed).toBe('adv');
     press('ArrowRight'); // a point into strength

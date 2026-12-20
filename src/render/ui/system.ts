@@ -2,7 +2,7 @@
 import type { Settings } from '../../core/settings';
 import type { App } from './app';
 import { h } from './dom';
-import { openList } from './dialog';
+import { confirmBox, openList } from './dialog';
 import { getGlow, setGlow } from './frame';
 import type { Glow } from './frame';
 
@@ -20,7 +20,7 @@ export async function openSystem(app: App): Promise<void> {
   if (i === 0) app.saveToFile();
   else if (i === 1) await app.loadFromFile();
   else if (i === 2) await openOptions(app);
-  else if (i === 3) { app.autosave(); app.dispatch({ type: 'toTitle' }); }
+  else if (i === 3 && (await confirmBox(app.host, 'Quit to the title screen? The game is saved first.', '#c9b787'))) { app.autosave(); app.dispatch({ type: 'toTitle' }); }
 }
 
 type SliderKey = 'bloom' | 'flicker' | 'fog' | 'lamp';

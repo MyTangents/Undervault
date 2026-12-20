@@ -120,6 +120,12 @@ export class Game {
 
   returnToTown(): void { this.state.inTown = true; }
 
+  /** True when the party stands on the arch that leads up to town (where they came in), so camp can offer the way out. */
+  canLeaveToTown(): boolean {
+    const cell = this.level().cell(this.state.pos);
+    return (cell.data ?? {}).exit === 'town';
+  }
+
   enterDungeon(): void {
     if (this.isOver() || !this.state.party.members.some(isActive)) throw new Error('Nobody alive is fit to go down. The dead stay dead.');
     const l = this.level(FIRST_LEVEL);

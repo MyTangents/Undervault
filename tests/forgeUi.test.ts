@@ -60,6 +60,10 @@ describe('the forge', () => {
     press('b');
     const list = rows();
     expect(list.length).toBeGreaterThan(5);
+    expect(list[1].textContent).toMatch(/Blade/); // who can use the shortsword
+    expect(list[1].textContent).not.toMatch(/Spellwright/);
+    expect(list.find((r) => r.textContent!.includes('Oak Staff'))!.textContent).toMatch(/Spellwright/);
+    expect(list.find((r) => r.textContent!.includes('Mending'))!.textContent).toMatch(/anyone/i);
     expect(list[0].textContent).toContain('Bread Knife');
     expect(list[0].textContent).toContain('8g');
     expect(list.some((r) => r.classList.contains('off'))).toBe(true);
@@ -130,7 +134,7 @@ describe('the party and packs', () => {
 
   test('e equips from a list, u removes from the worn slots, s studies an item', async () => {
     const app = town('p');
-    give(app, 0, { inventory: ['short-sword', 'mending-draught'] });
+    give(app, 0, { inventory: ['short-sword', 'mending-draught'], equipped: {} });
     press('e');
     expect(rows().length).toBe(1); // the potion cannot be worn
     expect(rows()[0].textContent).toContain('Shortsword');

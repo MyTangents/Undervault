@@ -14,7 +14,7 @@ import { openOptions, openSystem } from './system';
 import { CombatScreen } from './combat';
 import { Game, type ArriveResult } from '../../core/game';
 import { createRng } from '../../core/rng';
-import { demoParty } from '../../core/sim';
+import { starterParty } from '../../core/sim';
 import { DEFAULT_SETTINGS, type Settings } from '../../core/settings';
 import { clearSave, loadGame, saveGame, defaultStore, SAVE_KEY, type SaveData } from '../../core/save';
 import { renderChronicle } from '../../core/chronicle';
@@ -38,6 +38,8 @@ export class App {
   // town state
   townPlace = 'menu';
   townMsg = '';
+  /** the first-visit hint in town has been shown for this game */
+  hinted = false;
   selectedId: string | null = null;
   recruited = new Set<string>();
   // dungeon state
@@ -189,6 +191,7 @@ export class App {
     this.root.querySelector('.overlay')?.remove();
     this.game = g;
     this.dungeonLines = [];
+    this.hinted = false;
     this.townPlace = 'menu';
     this.townMsg = '';
     this.recruited = new Set();
@@ -202,7 +205,7 @@ export class App {
   }
 
   newGame(): void {
-    const g = Game.newGame(demoParty(), createRng(Date.now() & 0xffffff), this.defaultSettings);
+    const g = Game.newGame(starterParty(), createRng(Date.now() & 0xffffff), this.defaultSettings);
     g.returnToTown();
     this.game = g;
     this.dungeonLines = [];
@@ -361,7 +364,10 @@ export class App {
     this.rosterEl = h('div', { class: 'rosterslot' });
     this.barEl = h('div', { class: 'barslot' });
     this.setCommands(() => this.dungeonCommands());
-    if (this.dungeonLines.length === 0) this.msg.say('The air changes. Somewhere below, a ledger closes.');
+    if (this.dungeonLines.length === 0) {
+      this.msg.say('The air changes. Somewhere below, a ledger closes.');
+      if (g.canLeaveToTown()) this.msg.say('The arch you came in by is under your feet: C)amp here to go back up.');
+    }
     const shell = h('div', { class: 'screen dungeon2' },
       h('div', { class: 'vf' }, this.viewFrame),
       h('aside', null, mapFrame, padFrame),
@@ -390,6 +396,13 @@ export class App {
   }
 
   openCamp(): Promise<void> { return openCamp(this); }
+
+  /** Up the arch and back to Crowhithe (also what stepping onto the arch does). */
+  goHome(): void {
+    this.game!.returnToTown();
+    this.autosave();
+    this.dispatch({ type: 'returnToTown' });
+  }
 
   private setMapZ(z: number): void {
     const lv = this.game!.level();
@@ -446,6 +459,7 @@ export class App {
     this.controller = new Controller(g.level(), g.state.pos, g.state.facing);
     this.controller.onArrive = (pos, fell) => this.arrived(pos, fell);
     this.controller.onTurn = (facing) => { g.state.facing = facing; this.updateDungeon(); };
+    this.controller.onWarn = (m) => this.say(m);
     this.updateDungeon();
     cancelAnimationFrame(this.raf);
     const loop = (now: number): void => {
@@ -489,7 +503,7 @@ export class App {
         this.updateDungeon();
         return false;
       case 'exit':
-        if (r.to === 'town') { g.returnToTown(); this.autosave(); this.dispatch({ type: 'returnToTown' }); return true; }
+        if (r.to === 'town') { this.goHome(); return true; }
         if (r.to === 'ending') { this.autosave(); this.dispatch({ type: 'ending' }); return true; }
         g.followExit(r.to);
         this.audio.play('door');

@@ -85,10 +85,41 @@ describe('createController', () => {
     const arrivals: [unknown, number][] = [];
     c.onArrive = (p, fell) => arrivals.push([p, fell]);
     c.command('fwd');
-    run(c, 0, 3000);
+    run(c, 0, 500);
+    run(c, 500, 1300); // the first press only warned: the floor ends here
+    c.command('fwd'); // a deliberate second press jumps
+    run(c, 1300, 4500);
     expect(c.pos).toEqual({ x: 2, y: 1, z: 0 });
     expect(arrivals).toEqual([[{ x: 2, y: 1, z: 0 }, 3]]);
-    expect(c.update(3100).y).toBeLessThan(STOREY_H); // the camera really did come down
+    expect(c.update(4600).y).toBeLessThan(STOREY_H); // the camera really did come down
+  });
+
+  test('the first step toward an edge warns instead of falling, and holding the key never jumps', () => {
+    const c = createController(drop(), { x: 1, y: 1, z: 3 }, 1);
+    const warns: string[] = [];
+    c.onWarn = (m) => warns.push(m);
+    c.command('fwd');
+    expect(c.pos).toEqual({ x: 1, y: 1, z: 3 });
+    expect(warns.length).toBe(1);
+    expect(warns[0]).toMatch(/3 storeys/);
+    // a held key: the command keeps being re-sent every 40ms for three seconds
+    for (let tm = 0; tm <= 3000; tm += 16) { if (tm % 48 === 0) c.command('fwd'); c.update(tm); }
+    expect(c.pos).toEqual({ x: 1, y: 1, z: 3 });
+    expect(warns.length).toBeLessThanOrEqual(3); // not one per bump
+    // releasing, waiting, and pressing again jumps
+    run(c, 3000, 3800);
+    c.command('fwd');
+    run(c, 3800, 7000);
+    expect(c.pos.z).toBe(0);
+  });
+
+  test('a different direction after a warning does not jump', () => {
+    const c = createController(drop(), { x: 1, y: 1, z: 3 }, 1);
+    c.command('fwd');
+    run(c, 0, 1500);
+    c.command('back'); // into the wall: a bump, not a fall
+    run(c, 1500, 2000);
+    expect(c.pos).toEqual({ x: 1, y: 1, z: 3 });
   });
 
   test('stairs take the party up one storey and back', () => {

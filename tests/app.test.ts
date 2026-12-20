@@ -173,6 +173,13 @@ describe('Options', () => {
     expect(rows.map((r) => r!.slice(1, 3))).toEqual(['S)', 'L)', 'O)', 'Q)']);
     press('q');
     await new Promise((r) => setTimeout(r, 0));
+    expect(document.querySelector('.dialog.confirm')).not.toBeNull(); // quitting asks first
+    press('n');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(app.flow.screen).toBe('town');
+    press('Escape'); press('q'); await new Promise((r) => setTimeout(r, 0));
+    press('y');
+    await new Promise((r) => setTimeout(r, 0));
     expect(app.flow.screen).toBe('title');
     expect(document.querySelector('.dialog')).toBeNull();
   });

@@ -1,4 +1,4 @@
-import { ITEMS } from '../../../core/data';
+import { CLASSES, ITEMS } from '../../../core/data';
 import { buy, displayName, identifyItem, sell, visibleStock } from '../../../core/items';
 import { SHOP } from '../../../core/town';
 import type { App } from '../app';
@@ -12,6 +12,13 @@ import { KEEPER_OF } from '../../portrait/people';
 import { leaveCommands } from './leave';
 
 const itemDef = (id: string) => ITEMS.find((i) => i.id === id)!;
+
+/** Which classes can wear or wield it; potions are for anyone. */
+function usableBy(kind: string, tag: string): string {
+  if (kind === 'consumable') return 'anyone';
+  const who = CLASSES.filter((c) => c.canUse.includes(tag)).map((c) => c.name);
+  return who.length ? who.join(', ') : '';
+}
 
 /** Ferrule's Forge: pick who, then B)uy, S)ell, I)dentify. */
 export function placeScreen(app: App): PlaceScreen {
@@ -47,7 +54,7 @@ export function placeScreen(app: App): PlaceScreen {
       title: `For ${who.name} (you have ${party.gold} gold)`, accent,
       rows: stock.map((it) => ({
         label: it.name,
-        detail: `${it.damage ? `damage ${it.damage[0]}d${it.damage[1]}  ` : it.ac ? `armour +${it.ac}  ` : it.spellId ? 'restores health  ' : ''}${it.price}g`,
+        detail: `${[it.damage ? `damage ${it.damage[0]}d${it.damage[1]}` : it.ac ? `armour +${it.ac}` : it.spellId ? 'restores health' : '', usableBy(it.kind, it.tag), `${it.price}g`].filter(Boolean).join(' · ')}`,
         disabled: party.gold < it.price,
       })),
     });

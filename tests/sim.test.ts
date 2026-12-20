@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { MONSTERS } from '../src/core/data';
 import { rollEncounter } from '../src/core/encounters';
-import { demoParty, simulate } from '../src/core/sim';
+import { demoParty, simulate, starterParty } from '../src/core/sim';
 
 describe('bestiary', () => {
   test('has ten monsters with a variety of behaviours and valid depth ranges', () => {
@@ -51,5 +51,21 @@ describe('simulate', () => {
     const p = demoParty();
     expect(p.members).toHaveLength(6);
     expect(p.members.filter((m) => m.row === 'front')).toHaveLength(3);
+  });
+});
+
+describe('starterParty', () => {
+  test('the party a new game begins with owns a weapon and armour each, worn, and nothing else changes', () => {
+    const bare = demoParty();
+    const kit = starterParty();
+    expect(kit.members.map((m) => m.name)).toEqual(bare.members.map((m) => m.name));
+    expect(kit.gold).toBe(bare.gold);
+    for (const m of kit.members) {
+      expect(m.equipped.weapon, m.name).toBeDefined();
+      expect(m.equipped.armour, m.name).toBeDefined();
+      expect(m.inventory).toEqual([]);
+    }
+    expect(bare.members.every((m) => Object.keys(m.equipped).length === 0)).toBe(true); // the balance party stays bare
+    expect(kit.members.map((m) => ({ ...m, equipped: {} }))).toEqual(bare.members.map((m) => ({ ...m, equipped: {} })));
   });
 });

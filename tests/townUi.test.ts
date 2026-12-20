@@ -41,7 +41,16 @@ describe('the town menu', () => {
     const cmds = app.currentCommands() as { key: string; hidden?: boolean }[];
     expect(cmds.filter((c) => c.key.length === 1).map((c) => c.key)).toEqual(['t', 'f', 'h', 'i', 'm', 'l', 'p', 'e']);
     expect(new Set(cmds.map((c) => c.key)).size).toBe(cmds.length);
-    expect(printed()).toEqual(['T)avern', 'F)orge', 'H)ouse of Ash', 'I)nn', "M)aud's", 'L)amp and Lung', 'P)arty and packs', 'E)nter the Undervault', 'Esc) System']);
+    expect(printed()).toEqual(['Sump T)ap', 'F)orge', 'H)ouse of Ash', 'I) Last Mattress', "M)aud's", 'L)amp and Lung', 'P)arty and packs', 'E)nter the Undervault', 'Esc) System']);
+  });
+
+  test('a new player is told the party is ready and where to start, once', () => {
+    const app = townApp();
+    expect(document.querySelector('.msgwin')?.textContent).toMatch(/party is ready/i);
+    press('t'); press('Escape');
+    expect(app.townPlace).toBe('menu');
+    expect(document.querySelector('.msgwin')?.textContent).toContain('Where to?');
+    expect(document.querySelector('.msgwin')?.textContent).not.toMatch(/party is ready/i);
   });
 
   test('the menu itself lists every place with its key, so nobody has to find the command bar', () => {

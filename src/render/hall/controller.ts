@@ -25,11 +25,14 @@ export class Controller {
   onArrive: (pos: Pos, fell: number) => void = () => {};
   /** Called the moment a quarter turn begins, with the new heading. */
   onTurn: (facing: number) => void = () => {};
+  /** Called when a step would fall: the first press only warns (the floor ends here), a deliberate second press jumps. */
+  onWarn: (message: string) => void = () => {};
   private logical: Pos;
   private clock = 0;
   private anim: Anim | null = null;
   private cam: CameraState;
   private pitchTarget = 0;
+  private warned: { c: Command; at: number; said: number } | null = null;
 
   constructor(private level: Level, start: Pos, facing: number) {
     this.logical = { ...start };
@@ -64,11 +67,24 @@ export class Controller {
       return;
     }
     const r = step(this.level, this.logical, this.facing, c);
-    if (!r) {
+    const bump = () => {
       const dir = c === 'fwd' ? this.facing : c === 'back' ? (this.facing + 2) % 4 : c === 'left' ? (this.facing + 3) % 4 : c === 'right' ? (this.facing + 1) % 4 : -1;
       const [dx, dz] = dir >= 0 ? DIRS[dir] : [0, 0];
       this.anim = { type: 'bump', t0, dur: 170, base: { ...this.cam }, dx, dz };
-      return;
+    };
+    if (!r) { bump(); return; }
+    if (r.fell > 0) {
+      const w = this.warned;
+      const deliberate = !!w && w.c === c && this.clock - w.at >= 600 && this.clock - w.at < 8000;
+      if (!deliberate) {
+        // a held key keeps re-arming the warning, so only letting go and pressing again jumps
+        const said = w && this.clock - w.said < 2500 ? w.said : this.clock;
+        if (!w || said === this.clock) this.onWarn(`The floor ends here: a drop of ${r.fell} storey${r.fell === 1 ? '' : 's'}. Press the same way again to jump.`);
+        this.warned = { c, at: this.clock, said };
+        bump();
+        return;
+      }
+      this.warned = null;
     }
     const from = { ...this.cam };
     const to = this.restingCamera(r.pos, this.cam.yaw);

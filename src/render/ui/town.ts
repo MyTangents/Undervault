@@ -20,10 +20,10 @@ const PLACES_UI: Record<string, (app: App) => PlaceScreen> = {
 
 /** What the player presses to go to each place. */
 export const PLACE_KEYS: Record<string, [key: string, label: string]> = {
-  tavern: ['t', 'Tavern'],
+  tavern: ['t', 'Sump Tap'],
   smith: ['f', 'Forge'],
   temple: ['h', 'House of Ash'],
-  inn: ['i', 'Inn'],
+  inn: ['i', 'Last Mattress'],
   informant: ['m', "Maud's"],
   tales: ['l', 'Lamp and Lung'],
   party: ['p', 'Party and packs'],
@@ -61,6 +61,8 @@ function menuScreen(app: App): HTMLElement {
   });
   lay.el.classList.add('menu');
   app.setCommands(commands);
-  lay.msg.say(app.townMsg || 'Where to?');
+  const first = !app.hinted && !app.townMsg;
+  app.hinted = true;
+  lay.msg.say(app.townMsg || (first ? 'Your party is ready. The Forge (F) sells what they lack, then E to go down.' : 'Where to?'));
   return lay.el;
 }

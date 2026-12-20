@@ -61,7 +61,7 @@ export function placeLayout(app: App, o: PlaceOpts): PlaceLayout {
   const extra = h('div', { class: 'sceneextra' });
 
   const scene = frame(o.title, accent, view ? h('div', { class: 'face' }, view.el) : null, h('p', { class: 'blurb' }, o.blurb), extra);
-  const talk = frame('Words', accent, o.mid ?? null, msg.el);
+  const talk = frame('Messages', accent, o.mid ?? null, msg.el);
   const party = frame('The Party', accentFor('party'), roster);
   const el = h('div', { class: 'screen townx', style: `--accent:${accent}` },
     head,

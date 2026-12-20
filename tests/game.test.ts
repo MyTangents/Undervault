@@ -21,6 +21,15 @@ describe('starting out', () => {
     expect(g.automap().seen.has('3,3,0')).toBe(true);
   });
 
+  test('standing on the Gullet arch means the party can leave for town from camp; anywhere else it cannot', () => {
+    const g = newGame();
+    expect(g.canLeaveToTown()).toBe(true); // a new game starts on the arch
+    goto(g, 'crypt', 5, 3, 0);
+    expect(g.canLeaveToTown()).toBe(false);
+    goto(g, 'crypt', 3, 3, 0);
+    expect(g.canLeaveToTown()).toBe(true);
+  });
+
   test('walking back onto the Gullet returns to town, and entering the dungeon again starts there', () => {
     const g = newGame();
     expect(g.onArrive({ x: 3, y: 3, z: 0 }, 0, 1)).toContainEqual({ kind: 'exit', to: 'town' });

@@ -7,6 +7,7 @@ import type { CombatState, Order } from './combat/types';
 import { groupLiving, isActive, livingMembers } from './combat/util';
 import { rollEncounter } from './encounters';
 import { SPELLS } from './data';
+import { equip } from './items';
 
 const Z: Stats = { str: 0, iq: 0, pie: 0, vit: 0, agi: 0, luck: 0 };
 
@@ -25,6 +26,23 @@ export function demoParty(): Party {
     mk('Kesk', 'cinderkin', 'blade', 'neutral', { str: 3, vit: 3 }),
   ]) p = addToParty(p, c);
   return p;
+}
+
+/** The party a new game begins with: the demo party, each member wearing a basic weapon and armour their class can use. */
+export function starterParty(): Party {
+  const kit: Record<string, [string, string]> = {
+    blade: ['short-sword', 'leather-jerkin'], cutpurse: ['bread-knife', 'leather-jerkin'],
+    spellwright: ['oak-staff', 'scholar-robe'], votary: ['iron-mace', 'leather-jerkin'],
+  };
+  const p = demoParty();
+  return {
+    ...p,
+    members: p.members.map((m) => {
+      const items = kit[m.classId];
+      if (!items) return m;
+      return items.reduce((c, id) => equip({ ...c, inventory: [...c.inventory, id] }, id), m);
+    }),
+  };
 }
 
 /** A simple, sensible policy: fighters fight, casters cast, healers heal, and the party runs when losing badly. */
